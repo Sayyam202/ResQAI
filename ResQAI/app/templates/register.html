@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit Profile' if edit_mode|default(false) else 'Register' }} | ResQAI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    {% include "partials/navbar.html" %}
+
+    <main class="auth-main">
+
+    <div class="auth-card">
+
+        <div class="logo">ResQ<span>AI</span></div>
+
+        <h1>
+            {{ 'Update Your Profile' if edit_mode|default(false) else 'Welcome to ResQAI' }}
+        </h1>
+
+        <p>
+            {{ 'Update your contact information below.' if edit_mode|default(false) else 'Register once to access the emergency intelligence platform.' }}
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST"
+              action="{{ url_for('profile.edit_profile') if edit_mode|default(false) else url_for('profile.setup_profile') }}">
+
+            <label for="name">Full Name</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                maxlength="100"
+                value="{{ reporter.name if reporter else '' }}"
+                required
+            >
+
+            <label for="address">Address</label>
+            <textarea
+                id="address"
+                name="address"
+                placeholder="Enter your address"
+                autocomplete="street-address"
+                rows="3"
+                required
+            >{{ reporter.address if reporter else '' }}</textarea>
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="email"
+                maxlength="120"
+                value="{{ reporter.email if reporter else '' }}"
+                required
+            >
+
+            <label for="contact_number">Contact Number</label>
+            <input
+                type="tel"
+                id="contact_number"
+                name="contact_number"
+                placeholder="Enter your contact number"
+                autocomplete="tel"
+                maxlength="30"
+                value="{{ reporter.contact_number if reporter else '' }}"
+                required
+            >
+
+            <label for="occupation">Occupation</label>
+            <input
+                type="text"
+                id="occupation"
+                name="occupation"
+                placeholder="e.g. Student, Teacher, Doctor"
+                autocomplete="organization-title"
+                maxlength="100"
+                value="{{ reporter.occupation if reporter else '' }}"
+                required
+            >
+
+            <button type="submit">
+                {{ 'Save Changes' if edit_mode|default(false) else 'Register & Continue →' }}
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Your information helps organize emergency reports and contact details.
+        </p>
+        {% if not edit_mode|default(false) %}
+        <p class="auth-footer"><a href="{{ url_for('home') }}">← Back to home</a></p>
+        {% endif %}
+
+    </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102a43">
+
+    <title>ResQAI | Emergency Command Center</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body class="dashboard-page">
+
+{% include "partials/navbar.html" %}
+
+<main class="dashboard-container">
+
+    <!-- Dashboard heading -->
+    <section class="welcome-section">
+        <div>
+            <p class="eyebrow">🧠 AI COMMAND CENTER</p>
+            <h1>Emergency Intelligence</h1>
+            <p class="muted">
+                Welcome back, {{ reporter.get("name", "Responder") }}.
+                Monitor and prioritize emergency incidents.
+            </p>
+        </div>
+
+        <a class="primary-button"
+           href="{{ url_for('emergency.report') }}">
+            + Report Emergency
+        </a>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+        <article class="stat-card">
+            <div class="stat-icon purple">📊</div>
+            <p>Total Reports</p>
+            <h2>{{ total_reports }}</h2>
+            <span>All reported incidents</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon red">🚨</div>
+            <p>Critical</p>
+            <h2>{{ critical_reports }}</h2>
+            <span>Immediate attention</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon orange">⚠️</div>
+            <p>High Priority</p>
+            <h2>{{ high_reports }}</h2>
+            <span>Requires response</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon yellow">⏳</div>
+            <p>Pending</p>
+            <h2>{{ pending_reports }}</h2>
+            <span>Awaiting response</span>
+        </article>
+
+    </section>
+
+    <!-- Incidents -->
+    <section class="panel incidents-panel">
+
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">● LIVE MONITORING</p>
+                <h2>Emergency Incidents</h2>
+                <p class="muted">AI-analyzed emergency reports</p>
+            </div>
+
+            <span class="count-badge">
+                {{ total_reports }} reports
+            </span>
+        </div>
+
+        <!-- Search and filters -->
+        <div class="filters-grid">
+
+            <input
+                type="search"
+                id="incidentSearch"
+                placeholder="Search title, description or location..."
+                aria-label="Search emergency reports">
+
+            <select id="severityFilter" aria-label="Filter by severity">
+                <option value="">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+
+            <select id="statusFilter" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+            </select>
+
+            <select id="categoryFilter" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <option value="Flood">Flood</option>
+                <option value="Fire">Fire</option>
+                <option value="Medical">Medical</option>
+                <option value="Accident">Accident</option>
+                <option value="Earthquake">Earthquake</option>
+                <option value="Rescue">Rescue</option>
+                <option value="General Emergency">General Emergency</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <button type="button" id="resetFilters" class="secondary-button">
+                Reset Filters
+            </button>
+
+        </div>
+
+        <p id="filterResults" class="muted filter-results">
+            Showing {{ total_reports }} reports
+        </p>
+
+        <div class="incident-list" id="incidentList">
+
+            {% for report in reports %}
+
+            <article
+                class="incident-card"
+                data-title="{{ report.title or '' }}"
+                data-description="{{ report.description or '' }}"
+                data-location="{{ report.location or '' }}"
+                data-severity="{{ report.severity or 'Low' }}"
+                data-status="{{ report.status or 'Pending' }}"
+                data-category="{{ report.category or 'Other' }}">
+
+                <div class="incident-top">
+                    <div class="incident-icon">
+                        {% if report.category == 'Flood' %}
+                            🌊
+                        {% elif report.category == 'Fire' %}
+                            🔥
+                        {% elif report.category == 'Medical' %}
+                            🚑
+                        {% elif report.category == 'Accident' %}
+                            🚗
+                        {% elif report.category == 'Earthquake' %}
+                            🌍
+                        {% elif report.category == 'Rescue' %}
+                            🛟
+                        {% else %}
+                            🚨
+                        {% endif %}
+                    </div>
+
+                    <div class="incident-title">
+                        <h3>{{ report.title or 'Emergency Report' }}</h3>
+                        <p>{{ report.description or 'No description provided.' }}</p>
+                    </div>
+
+                    <span class="severity-badge
+                        {{ (report.severity or 'Low')|lower }}">
+                        {{ report.severity or 'Low' }}
+                    </span>
+                </div>
+
+                <div class="incident-meta">
+                    <span>📍 {{ report.location or 'Location unavailable' }}</span>
+                    <span>🏷️ {{ report.category or 'Other' }}</span>
+                    <span class="status-badge
+                        {{ (report.status or 'Pending')|lower|replace(' ', '-') }}">
+                        {{ report.status or 'Pending' }}
+                    </span>
+                </div>
+
+                <div class="priority-row">
+                    <span>AI Priority Score</span>
+                    <strong>{{ report.priority_score or 0 }}%</strong>
+                </div>
+
+                <div class="priority-track">
+                    <div
+                        class="priority-fill
+                        {{ (report.severity or 'Low')|lower }}"
+                        style="width: {{ [100, [0, report.priority_score or 0]|max]|min }}%">
+                    </div>
+                </div>
+
+                {% if report.ai_summary %}
+                <div class="ai-assessment">
+                    <strong>🧠 AI Assessment</strong>
+                    <p>{{ report.ai_summary }}</p>
+                </div>
+                {% endif %}
+
+                <div class="incident-actions">
+                    <a class="details-button"
+                       href="{{ url_for('emergency.details', report_id=report.id) }}">
+                        View Details →
+                    </a>
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="empty-state">
+                <div>📭</div>
+                <h3>No emergency reports yet</h3>
+                <p>Submit an emergency report to see it here.</p>
+                <a class="primary-button"
+                   href="{{ url_for('emergency.report') }}">
+                    Report Emergency
+                </a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div id="filteredEmptyState" class="empty-state" hidden>
+            <div>🔎</div>
+            <h3>No matching incidents</h3>
+            <p>Try changing your search or filters.</p>
+        </div>
+
+    </section>
+
+    <!-- Map -->
+    <section class="panel map-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Emergency Map</h2>
+                <p class="muted">Locations of reported incidents</p>
+            </div>
+            <span class="map-live">● Reports</span>
+        </div>
+
+        <div id="emergencyMap"></div>
+
+        <div class="map-legend">
+            <span><i class="legend-dot critical-dot"></i> Critical</span>
+            <span><i class="legend-dot high-dot"></i> High</span>
+            <span><i class="legend-dot medium-dot"></i> Medium</span>
+            <span><i class="legend-dot low-dot"></i> Low</span>
+        </div>
+
+        <p class="map-note">
+            The map places reports for recognized cities.
+            Locations without known coordinates are not plotted.
+        </p>
+    </section>
+
+    <!-- Analytics -->
+    <section class="analytics-grid">
+
+        <article class="panel chart-panel">
+            <h2>Severity Analysis</h2>
+            <p class="muted">Reports grouped by severity</p>
+            <div class="chart-container">
+                <canvas id="severityChart"></canvas>
+            </div>
+        </article>
+
+        <article class="panel chart-panel">
+            <h2>Emergency Categories</h2>
+            <p class="muted">Distribution by incident type</p>
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </article>
+
+        <article class="panel status-panel">
+            <h2>Response Status</h2>
+            <p class="muted">Current incident progress</p>
+
+            <div class="status-row">
+                <span><i class="legend-dot pending-dot"></i> Pending</span>
+                <strong>{{ pending_reports }}</strong>
+            </div>
+
+            <div class="status-row">
+                <span><i class="legend-dot progress-dot"></i> In Progress</span>
+                <strong>{{ in_progress_reports }}</strong>
+            </div>
+
+            <div class="status-row">
+                <span><i class="legend-dot resolved-dot"></i> Resolved</span>
+                <strong>{{ resolved_reports }}</strong>
+            </div>
+        </article>
+
+        <article class="panel insights-panel">
+            <h2>🤖 AI Insights</h2>
+            <p class="muted">Automated emergency summary</p>
+
+            {% if ai_insights %}
+            <ul class="insights-list">
+                {% for insight in ai_insights %}
+                <li>{{ insight }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No insights available yet.</p>
+            {% endif %}
+
+            <div class="insight-highlight">
+                <span>Most Common Category</span>
+                <strong>{{ most_common_category }}</strong>
+            </div>
+
+            <div class="insight-highlight">
+                <span>Most Required Team</span>
+                <strong>{{ most_required_team }}</strong>
+            </div>
+        </article>
+
+    </section>
+
+</main>
+
+<footer class="dashboard-footer">
+    ResQAI · AI-Powered Emergency Intelligence
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Search and filters
+    const search = document.getElementById("incidentSearch");
+    const severity = document.getElementById("severityFilter");
+    const status = document.getElementById("statusFilter");
+    const category = document.getElementById("categoryFilter");
+    const reset = document.getElementById("resetFilters");
+    const resultLabel = document.getElementById("filterResults");
+    const emptyState = document.getElementById("filteredEmptyState");
+    const cards = Array.from(document.querySelectorAll(".incident-card"));
+
+    function applyFilters() {
+        const query = (search.value || "").trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach(function (card) {
+            const text = [
+                card.dataset.title,
+                card.dataset.description,
+                card.dataset.location
+            ].join(" ").toLowerCase();
+
+            const match =
+                text.includes(query) &&
+                (!severity.value || card.dataset.severity === severity.value) &&
+                (!status.value || card.dataset.status === status.value) &&
+                (!category.value || card.dataset.category === category.value);
+
+            card.hidden = !match;
+            if (match) visible++;
+        });
+
+        resultLabel.textContent =
+            "Showing " + visible + " of " + cards.length + " incidents";
+
+        emptyState.hidden = visible !== 0;
+    }
+
+    [search, severity, status, category].forEach(function (control) {
+        control.addEventListener("input", applyFilters);
+        control.addEventListener("change", applyFilters);
+    });
+
+    reset.addEventListener("click", function () {
+        search.value = "";
+        severity.value = "";
+        status.value = "";
+        category.value = "";
+        applyFilters();
+    });
+
+    // Data for map and charts comes from Flask/Jinja.
+    const reports = [
+        {% for report in reports %}
+        {
+            id: {{ report.id|tojson }},
+            title: {{ (report.title or 'Emergency Report')|tojson }},
+            location: {{ (report.location or '')|tojson }},
+            category: {{ (report.category or 'Other')|tojson }},
+            severity: {{ (report.severity or 'Low')|tojson }},
+            status: {{ (report.status or 'Pending')|tojson }},
+            detailsUrl: {{ url_for('emergency.details', report_id=report.id)|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    // Map
+    const mapElement = document.getElementById("emergencyMap");
+
+    if (mapElement && typeof L !== "undefined") {
+        const map = L.map(mapElement).setView([30.3753, 69.3451], 5);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+            maxZoom: 19
+        }).addTo(map);
+
+        const cities = {
+            lahore: [31.5204, 74.3587],
+            karachi: [24.8607, 67.0011],
+            islamabad: [33.6844, 73.0479],
+            rawalpindi: [33.5651, 73.0169],
+            peshawar: [34.0151, 71.5249],
+            quetta: [30.1798, 66.9750],
+            multan: [30.1575, 71.5249],
+            faisalabad: [31.4504, 73.1350],
+            sialkot: [32.4945, 74.5229],
+            hyderabad: [25.3960, 68.3578],
+            shujabad: [29.8800, 71.2950]
+        };
+
+        function severityColor(value) {
+            return {
+                Critical: "#ef4444",
+                High: "#f97316",
+                Medium: "#eab308",
+                Low: "#22c55e"
+            }[value] || "#64748b";
+        }
+
+        reports.forEach(function (report) {
+            const place = report.location.toLowerCase();
+            const city = Object.keys(cities).find(function (name) {
+                return place.includes(name);
+            });
+
+            if (!city) return;
+
+            const color = severityColor(report.severity);
+            const marker = L.circleMarker(cities[city], {
+                radius: 9,
+                color: "#ffffff",
+                weight: 2,
+                fillColor: color,
+                fillOpacity: 0.95
+            }).addTo(map);
+
+            const popup = document.createElement("div");
+            const title = document.createElement("strong");
+            title.textContent = report.title;
+            popup.appendChild(title);
+
+            [
+                "Location: " + report.location,
+                "Category: " + report.category,
+                "Severity: " + report.severity,
+                "Status: " + report.status
+            ].forEach(function (value) {
+                const line = document.createElement("p");
+                line.textContent = value;
+                popup.appendChild(line);
+            });
+
+            const link = document.createElement("a");
+            link.textContent = "View Details";
+            link.href = report.detailsUrl;
+            popup.appendChild(link);
+
+            marker.bindPopup(popup);
+        });
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 250);
+    } else if (mapElement) {
+        mapElement.textContent =
+            "Map library could not load. Check your internet connection.";
+    }
+
+    // Severity chart
+    const severityData = {{ severity_counts|tojson }};
+    const categoryData = {{ category_counts|tojson }};
+
+    if (typeof Chart !== "undefined") {
+        const severityCanvas = document.getElementById("severityChart");
+        if (severityCanvas) {
+            new Chart(severityCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: Object.keys(severityData),
+                    datasets: [{
+                        data: Object.values(severityData),
+                        backgroundColor: ["#ef4444", "#f97316", "#eab308", "#22c55e"],
+                        borderWidth: 2,
+                        borderColor: "#ffffff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "bottom" }
+                    }
+                }
+            });
+        }
+
+        // Category chart
+        const categoryCanvas = document.getElementById("categoryChart");
+        if (categoryCanvas) {
+            new Chart(categoryCanvas, {
+                type: "bar",
+                data: {
+                    labels: Object.keys(categoryData),
+                    datasets: [{
+                        label: "Reports",
+                        data: Object.values(categoryData),
+                        backgroundColor: "#1f6fae",
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<nav class="navbar site-navbar" aria-label="Main navigation">
+    <a class="logo" href="{{ url_for('home') }}" aria-label="ResQAI home">
+        ResQ<span>AI</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="siteNav">
+        {% if session.get('reporter') %}
+            <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}">Home</a>
+            <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if request.endpoint == 'dashboard.index' else '' }}">Dashboard</a>
+            <a href="{{ url_for('emergency.report') }}" class="{{ 'active' if request.endpoint == 'emergency.report' else '' }}">Report Emergency</a>
+            <a href="{{ url_for('dashboard.heap_visualizer') }}" class="{{ 'active' if request.endpoint == 'dashboard.heap_visualizer' else '' }}">Max Heap Visualizer</a>
+            <a href="{{ url_for('profile.edit_profile') }}" class="{{ 'active' if request.endpoint == 'profile.edit_profile' else '' }}">My Profile</a>
+        {% else %}
+            <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}">Home</a>
+            <a href="{{ url_for('home') }}#features">Features</a>
+            <a class="nav-button" href="{{ url_for('profile.setup_profile') }}">Register</a>
+        {% endif %}
+    </div>
+</nav>

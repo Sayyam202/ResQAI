@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>ResQAI | Emergency Intelligence</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    {% include "partials/navbar.html" %}
+
+    <main class="hero">
+
+        <div class="hero-content">
+
+            <div class="badge">
+                🤖 AI-Powered Emergency Intelligence
+            </div>
+
+            <h1>
+                From Emergency Reports
+                <span>to Intelligent Response.</span>
+            </h1>
+
+            <p>
+                ResQAI uses artificial intelligence to analyze
+                emergency reports, identify severity, extract
+                critical information and help prioritize response.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a
+                    href="{{ url_for('dashboard.index') if session.get('reporter') else url_for('profile.setup_profile') }}"
+                    class="primary-button"
+                >
+                    {{ 'Open Dashboard →' if session.get('reporter') else 'Register & Continue →' }}
+                </a>
+
+                <a
+                    href="#features"
+                    class="secondary-button"
+                >
+                    Explore Features
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-card">
+
+            <div class="card-header">
+                <span>AI ANALYSIS PREVIEW</span>
+                <span class="live-dot">● DEMO</span>
+            </div>
+
+            <div class="incident">
+
+                <div class="incident-icon">
+                    🚨
+                </div>
+
+                <div>
+                    <h3>Flood Emergency</h3>
+                    <p>Multiple families affected</p>
+                </div>
+
+            </div>
+
+            <div class="analysis">
+
+                <div>
+                    <small>SEVERITY</small>
+                    <strong class="critical">
+                        CRITICAL
+                    </strong>
+                </div>
+
+                <div>
+                    <small>PRIORITY SCORE</small>
+                    <strong>95</strong>
+                </div>
+
+            </div>
+
+            <div class="ai-message">
+
+                🧠 AI Recommendation
+
+                <p>
+                    Immediate emergency response and
+                    medical assistance may be required.
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <section id="features" class="features">
+
+        <h2>
+            Intelligent Emergency Management
+        </h2>
+
+        <p>
+            One platform to transform emergency information
+            into actionable intelligence.
+        </p>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">🧠</div>
+
+                <h3>AI Analysis</h3>
+
+                <p>
+                    Analyze emergency reports and extract
+                    important information automatically.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🚨</div>
+
+                <h3>Severity Detection</h3>
+
+                <p>
+                    Classify emergencies according to
+                    their urgency and potential impact.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📍</div>
+
+                <h3>Location Information</h3>
+
+                <p>
+                    Record emergency locations to help
+                    organize incident information.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+
+                <h3>Response Dashboard</h3>
+
+                <p>
+                    Monitor incidents, priorities, statuses
+                    and emergency statistics.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>

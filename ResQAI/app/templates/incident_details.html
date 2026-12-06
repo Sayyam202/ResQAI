@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ report.title }} | ResQAI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body class="dashboard-page">
+
+    {% include "partials/navbar.html" %}
+
+    <main class="incident-details-page">
+
+        <!-- BACK -->
+        <a
+            href="{{ url_for('dashboard.index') }}"
+            class="back-link"
+        >
+            ← Back to Command Center
+        </a>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div
+                    class="alert incident-flash {{ category }}"
+                    role="alert"
+                >
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- INCIDENT HEADER -->
+        <section class="details-header">
+            <div>
+                <div class="details-badge">
+                    🧠 AI ANALYZED INCIDENT
+                </div>
+
+                <h1>{{ report.title }}</h1>
+
+                <p>
+                    📍 {{ report.location or "Location unavailable" }}
+                </p>
+            </div>
+
+            <div class="details-severity">
+                <span class="severity-badge
+                    {% if report.severity == 'Critical' %}
+                        severity-critical
+                    {% elif report.severity == 'High' %}
+                        severity-high
+                    {% elif report.severity == 'Medium' %}
+                        severity-medium
+                    {% else %}
+                        severity-low
+                    {% endif %}
+                ">
+                    {{ report.severity or "Unknown" }}
+                </span>
+
+                <strong>{{ report.priority_score|int }}%</strong>
+                <small>Priority Score</small>
+            </div>
+        </section>
+
+        <!-- LOCATION MAP -->
+        <section class="location-map-card">
+            <div class="section-title">
+                <span>📍</span>
+                <div>
+                    <h2>Emergency Location Map</h2>
+                    <p>
+                        Map for the reported emergency location
+                    </p>
+                </div>
+            </div>
+
+            {% if report.location and report.location.strip() %}
+
+                <p>
+                    <strong>Reported location:</strong>
+                    {{ report.location }}
+                </p>
+
+                <iframe
+                    class="location-map-frame"
+                    title="Map showing the reported emergency location"
+                    src="https://maps.google.com/maps?q={{ report.location|urlencode }}&output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen
+                ></iframe>
+
+                <div class="map-actions">
+                    <a
+                        class="map-link"
+                        href="https://www.google.com/maps/search/?api=1&query={{ report.location|urlencode }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Open Location in Google Maps ↗
+                    </a>
+                </div>
+
+                <p>
+                    <small>
+                        Note: The map searches the location text entered in
+                        the report. Verify the pin because a vague address
+                        may show an approximate or incorrect location.
+                    </small>
+                </p>
+
+            {% else %}
+
+                <p>
+                    No location was provided for this emergency.
+                    A map cannot be displayed until a location is available.
+                </p>
+
+            {% endif %}
+        </section>
+
+        <!-- AI INSIGHTS -->
+        <section class="details-grid">
+
+            <div class="details-card">
+                <div class="details-card-icon">🏷️</div>
+                <span>Category</span>
+                <strong>{{ report.category or "Other" }}</strong>
+            </div>
+
+            <div class="details-card">
+                <div class="details-card-icon">🚨</div>
+                <span>Severity</span>
+                <strong>{{ report.severity or "Unknown" }}</strong>
+            </div>
+
+            <div class="details-card">
+                <div class="details-card-icon">🎯</div>
+                <span>AI Priority</span>
+                <strong>{{ report.priority_score|int }}%</strong>
+            </div>
+
+            <div class="details-card">
+                <div class="details-card-icon">📋</div>
+                <span>Response Status</span>
+                <strong>{{ report.status }}</strong>
+            </div>
+
+        </section>
+
+        <!-- DESCRIPTION AND AI ASSESSMENT -->
+        <section class="details-content-grid">
+
+            <div class="details-card-large">
+                <div class="section-title">
+                    <span>📋</span>
+                    <div>
+                        <h2>Incident Description</h2>
+                        <p>Original emergency report</p>
+                    </div>
+                </div>
+
+                <div class="description-box">
+                    {{ report.description }}
+                </div>
+            </div>
+
+            <div class="details-card-large ai-assessment-card">
+                <div class="section-title">
+                    <span>🧠</span>
+                    <div>
+                        <h2>AI Assessment</h2>
+                        <p>ResQAI intelligence engine</p>
+                    </div>
+                </div>
+
+                <div class="ai-assessment">
+                    {{ report.ai_summary or "No AI summary available." }}
+                </div>
+
+                <div class="ai-recommendation">
+                    <strong>💡 Recommended Action</strong>
+
+                    {% if report.severity == "Critical" %}
+                        <p>
+                            Immediate emergency response should be prioritized.
+                        </p>
+                    {% elif report.severity == "High" %}
+                        <p>
+                            Response teams should review this incident promptly.
+                        </p>
+                    {% elif report.severity == "Medium" %}
+                        <p>
+                            Monitor the incident and arrange appropriate assistance.
+                        </p>
+                    {% else %}
+                        <p>
+                            Continue monitoring the reported situation.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+<!-- Emergency Reporter Details -->
+<section class="reporter-card">
+    <div class="section-title">
+        <span>👤</span>
+        <div>
+            <h2>Emergency Reporter Details</h2>
+            <p>Contact information of the person reporting this emergency</p>
+        </div>
+    </div>
+
+    <div class="reporter-details">
+        <p>
+            <strong>Name:</strong>
+            {{ report.reporter_name or (report.user.name if report.user else '') or 'Not provided' }}
+        </p>
+
+        <p>
+            <strong>Address:</strong>
+            {{ report.reporter_address or (report.user.address if report.user else '') or 'Not provided' }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ report.reporter_email or (report.user.email if report.user else '') or 'Not provided' }}
+        </p>
+
+        <p>
+            <strong>Contact Number:</strong>
+            {{ report.reporter_contact or (report.user.contact_number if report.user else '') or 'Not provided' }}
+        </p>
+
+        <p>
+            <strong>Occupation:</strong>
+            {{ report.reporter_occupation or (report.user.occupation if report.user else '') or 'Not provided' }}
+        </p>
+    </div>
+</section>
+</section>
+
+        <!-- ADDITIONAL INTELLIGENCE -->
+        <section class="intelligence-grid">
+
+            <div class="intelligence-card">
+                <div class="intelligence-icon">👥</div>
+                <span>Affected People</span>
+                <strong>{{ report.affected_people or 0 }}</strong>
+            </div>
+
+            <div class="intelligence-card">
+                <div class="intelligence-icon">🏥</div>
+                <span>Required Assistance</span>
+                <p>
+                    {{ report.requirements or "No specific assistance detected" }}
+                </p>
+            </div>
+
+            <div class="intelligence-card">
+                <div class="intelligence-icon">⚠️</div>
+                <span>Risk Factors</span>
+                <p>
+                    {{ report.risk_factors or "No major risks detected" }}
+                </p>
+            </div>
+
+            <div class="intelligence-card">
+                <div class="intelligence-icon">🔑</div>
+                <span>AI Keywords</span>
+                <p>
+                    {{ report.keywords or "No keywords detected" }}
+                </p>
+            </div>
+
+        </section>
+
+        <!-- RESPONSE RECOMMENDATION -->
+        <section class="details-card-large response-recommendation">
+
+            <div class="section-title">
+                <span>🎯</span>
+                <div>
+                    <h2>AI Response Recommendation</h2>
+                    <p>Suggested response based on incident intelligence</p>
+                </div>
+            </div>
+
+            <div class="response-priority-box">
+                <strong>
+                    {{ report.response_priority or "Review the incident and determine the appropriate response." }}
+                </strong>
+            </div>
+
+            <div class="recommendation-columns">
+
+                <div>
+                    <h3>👥 Recommended Teams</h3>
+
+                    <div class="recommendation-tags">
+                        {% if report.response_teams %}
+                            {% for team in report.response_teams.split(",") %}
+                                {% if team.strip() %}
+                                    <span>{{ team.strip() }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <span>General Emergency Response</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <h3>📋 Suggested Actions</h3>
+
+                    <ul>
+                        {% if report.recommended_actions %}
+                            {% for action in report.recommended_actions.split("|") %}
+                                {% if action.strip() %}
+                                    <li>{{ action.strip() }}</li>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <li>Assess the reported situation.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RESPONSE STATUS -->
+        <section class="details-card-large status-card">
+
+            <div class="section-title">
+                <span>🚑</span>
+                <div>
+                    <h2>Response Management</h2>
+                    <p>Update the current incident status</p>
+                </div>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('emergency.update_status', report_id=report.id) }}"
+                class="status-form"
+            >
+                <label for="status">Current Status</label>
+
+                <select id="status" name="status" required>
+                    <option
+                        value="Pending"
+                        {% if report.status == "Pending" %}selected{% endif %}
+                    >
+                        Pending
+                    </option>
+
+                    <option
+                        value="In Progress"
+                        {% if report.status == "In Progress" %}selected{% endif %}
+                    >
+                        In Progress
+                    </option>
+
+                    <option
+                        value="Resolved"
+                        {% if report.status == "Resolved" %}selected{% endif %}
+                    >
+                        Resolved
+                    </option>
+                </select>
+
+                <button type="submit">
+                    Update Status →
+                </button>
+            </form>
+
+        </section>
+
+        <!-- DELETE EMERGENCY -->
+        <section class="delete-section">
+
+            <h2>🗑️ Delete Emergency</h2>
+
+            <p class="delete-warning">
+                Warning: Deleting this emergency report is permanent.
+                Its report details will be removed from the database.
+            </p>
+
+            <form
+                method="POST"
+                action="{{ url_for('emergency.delete_incident', report_id=report.id) }}"
+                onsubmit="return confirm('Are you sure you want to permanently delete this emergency report? This action cannot be undone.');"
+            >
+                <button type="submit" class="delete-button">
+                    Delete Emergency
+                </button>
+            </form>
+
+        </section>
+
+    </main>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

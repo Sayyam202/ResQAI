@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Report Emergency | ResQAI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body class="auth-page">
+
+    {% include "partials/navbar.html" %}
+
+    <main class="auth-main">
+
+        <div class="auth-card report-form">
+
+            <div class="logo">
+                ResQ<span>AI</span>
+            </div>
+
+            <h1>
+                Report an Emergency
+            </h1>
+
+            <p>
+                Submit the incident details for AI analysis.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+            <form
+                method="POST"
+                action="{{ url_for('emergency.report') }}"
+            >
+
+                <label for="title">
+                    Emergency Title
+                </label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Flood Emergency"
+                    required
+                >
+
+                <label for="description">
+                    Description
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="6"
+                    placeholder="Describe the emergency..."
+                    required
+                ></textarea>
+
+                <label for="location">
+                    Location
+                </label>
+
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    placeholder="City / Area"
+                >
+
+                <button type="submit">
+                    Submit Emergency →
+                </button>
+
+            </form>
+
+            <p class="auth-footer">
+
+                <a href="{{ url_for('dashboard.index') }}">
+                    ← Back to Dashboard
+                </a>
+
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>
